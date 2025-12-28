@@ -1,0 +1,68 @@
+      Window Functions
+
+1, Write a SQL statement with windows function to display the price of groceries which has max price, min price.
+
+CREATE TABLE Groceries (
+    Item_Name VARCHAR(50),
+    Price INT
+);
+
+INSERT INTO Groceries VALUES
+('Rice', 60),
+('Wheat', 45),
+('Sugar', 40),
+('Oil', 120),
+('Salt', 20);
+
+SELECT 
+    Item_Name,
+    Price,
+    MAX(Price) OVER () AS Max_Price,
+    MIN(Price) OVER () AS Min_Price
+FROM Groceries;
+
+SELECT *
+FROM (
+    SELECT 
+        Item_Name,
+        Price,
+        MAX(Price) OVER () AS Max_Price,
+        MIN(Price) OVER () AS Min_Price
+    FROM Groceries
+) t
+WHERE Price = Max_Price OR Price = Min_Price;
+
+_____________ XX ______________
+
+
+2. Write a SQL windows function to display how groceries price changes on monthly basis. The result column should have previous month and next month with price values in it.
+
+CREATE TABLE Groceries_Price (
+    Item_Name VARCHAR(50),
+    Price INT,
+    Price_Month DATE
+);
+
+INSERT INTO Groceries_Price VALUES
+('Rice', 50, '2024-01-01'),
+('Rice', 55, '2024-02-01'),
+('Rice', 60, '2024-03-01'),
+('Rice', 58, '2024-04-01');
+
+SELECT
+    Item_Name,
+    Price_Month,
+    Price AS Current_Month_Price,
+    LAG(Price) OVER (PARTITION BY Item_Name ORDER BY Price_Month) AS Previous_Month_Price,
+    LEAD(Price) OVER (PARTITION BY Item_Name ORDER BY Price_Month) AS Next_Month_Price
+FROM Groceries_Price;
+
+SELECT
+    Item_Name,
+    Price_Month,
+    Price,
+    Price - LAG(Price) OVER (PARTITION BY Item_Name ORDER BY Price_Month) AS Price_Change_From_Previous
+FROM Groceries_Price;
+
+
+_______________ XX ______________
